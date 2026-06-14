@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vadla Naveen Kumar — One Frame Changed Everything</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────────────────── */
+:root {
+  --ink:      #0B0B0B;
+  --crimson:  #C8001E;
+  --cream:    #F5E6C8;
+  --amber-dk: #2A1A00;
+  --silver:   #888;
+  --off:      #1A1A1A;
+  --dim:      #4A4A4A;
+
+  --f-title:  'Bebas Neue', sans-serif;
+  --f-body:   'DM Sans', sans-serif;
+  --f-mono:   'DM Mono', monospace;
+}
+
+/* ─── RESET ──────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--f-body);
+  background: var(--ink);
+  color: var(--cream);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NAV ────────────────────────────────────────────── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 52px;
+  background: rgba(11,11,11,0.9);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--off);
+}
+.nav-logo {
+  font-family: var(--f-title);
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  color: var(--cream);
+}
+.nav-logo em { color: var(--crimson); font-style: normal; }
+.nav-links { display:flex; gap:2rem; list-style:none; }
+.nav-links a {
+  font-family: var(--f-mono);
+  font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--dim); text-decoration: none;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--crimson); }
+
+/* ─── HERO — film-leader signature ─────────────────── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  background: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+
+/* sprocket holes */
+.sprocket {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 32px;
+  display: flex; flex-direction: column;
+  justify-content: space-evenly; align-items: center;
+  opacity: .12;
+}
+.sprocket.left  { left: 0; }
+.sprocket.right { right: 0; }
+.sprocket span {
+  display: block; width:14px; height:10px;
+  border: 1px solid var(--cream); border-radius: 2px;
+}
+
+/* scratchy grain overlay */
+.grain {
+  position: absolute; inset:0; z-index:0; pointer-events:none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: .55;
+}
+
+/* leader countdown */
+#leader {
+  position: absolute; inset:0; z-index:10;
+  background: var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  flex-direction: column; gap: 8px;
+}
+#leader-num {
+  font-family: var(--f-title);
+  font-size: clamp(14rem, 30vw, 22rem);
+  line-height: 1;
+  color: var(--cream);
+  opacity: .9;
+}
+#leader-ring {
+  position: absolute;
+  width: min(50vw, 340px); height: min(50vw, 340px);
+  border: 1px solid rgba(245,230,200,0.15);
+  border-radius: 50%;
+}
+#leader-cross-h, #leader-cross-v {
+  position: absolute;
+  background: rgba(245,230,200,0.1);
+}
+#leader-cross-h { width:100%; height:1px; top:50%; }
+#leader-cross-v { height:100%; width:1px; left:50%; }
+#leader-dot {
+  position: absolute;
+  width:12px; height:12px; border-radius:50%;
+  background: var(--crimson);
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  box-shadow: 0 0 20px var(--crimson);
+}
+#leader-label {
+  font-family: var(--f-mono);
+  font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* hero content (revealed after leader) */
+.hero-content {
+  position: relative; z-index:5;
+  padding: 2rem 4rem 2rem 4rem;
+  max-width: 1000px; width:100%;
+  opacity: 0;
+}
+.hero-eyebrow {
+  font-family: var(--f-mono);
+  font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+  color: var(--crimson);
+  margin-bottom: 1.2rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.hero-eyebrow::after {
+  content:''; flex:1; height:1px; background: var(--crimson); opacity:.35;
+}
+.hero-name {
+  font-family: var(--f-title);
+  font-size: clamp(4.5rem, 12vw, 9rem);
+  line-height: .92;
+  color: var(--cream);
+  letter-spacing: 2px;
+  margin-bottom: 2rem;
+}
+.hero-name .accent { color: var(--crimson); }
+.hero-sub {
+  font-size: 15px; font-weight: 300; line-height: 1.8;
+  color: var(--silver);
+  max-width: 520px;
+  border-left: 2px solid var(--crimson);
+  padding-left: 1.2rem;
+  margin-bottom: 3rem;
+}
+.hero-meta {
+  display: flex; gap: 2.5rem; flex-wrap: wrap;
+}
+.hero-meta-item { }
+.hero-meta-item .mkey {
+  font-family: var(--f-mono); font-size: 9px;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: var(--dim); display: block; margin-bottom: 3px;
+}
+.hero-meta-item .mval {
+  font-size: 14px; font-weight: 500; color: var(--cream);
+}
+.scroll-cue {
+  position: absolute; bottom: 2.5rem; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  color: var(--dim);
+  font-family: var(--f-mono); font-size: 9px; letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity:0;
+}
+.scroll-line {
+  width:1px; height:40px;
+  background: linear-gradient(to bottom, var(--crimson), transparent);
+  animation: scrollPulse 2s infinite;
+}
+@keyframes scrollPulse {
+  0%,100% { opacity:.3; transform:scaleY(1); }
+  50% { opacity:1; transform:scaleY(1.1); }
+}
+
+/* ─── LAYOUT SYSTEM ──────────────────────────────────── */
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 2.5rem; }
+
+.section-eyebrow {
+  font-family: var(--f-mono);
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--crimson); margin-bottom: .6rem;
+}
+
+.section-title {
+  font-family: var(--f-title);
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  letter-spacing: 1.5px;
+  color: var(--cream);
+  line-height: 1;
+  margin-bottom: 1.8rem;
+}
+
+.body-text {
+  font-size: 16px; line-height: 1.9; font-weight: 300;
+  color: var(--silver); max-width: 580px;
+}
+.body-text strong { color: var(--cream); font-weight: 500; }
+
+hr.rule { border:none; border-top: 1px solid var(--off); }
+
+/* ─── ORIGIN ─────────────────────────────────────────── */
+.origin-section { padding: 7rem 0; }
+
+.origin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5rem;
+  align-items: start;
+  margin-top: 3rem;
+}
+
+.origin-stats {
+  display: flex; flex-direction:column; gap:2.5rem;
+  border-left: 1px solid var(--off);
+  padding-left: 3rem;
+}
+.stat-row { }
+.stat-big {
+  font-family: var(--f-title);
+  font-size: 5rem; line-height:1;
+  color: var(--crimson);
+}
+.stat-desc {
+  font-family: var(--f-mono); font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--dim); margin-top: 4px;
+}
+
+/* ─── VIRAL MOMENT ───────────────────────────────────── */
+.viral-section {
+  background: var(--amber-dk);
+  border-top: 1px solid #3D2800;
+  border-bottom: 1px solid #3D2800;
+  padding: 6rem 0;
+  position: relative; overflow: hidden;
+}
+.viral-section::before {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(200,0,30,.2) 0%, transparent 60%);
+}
+.viral-inner { position:relative; z-index:1; }
+.viral-tag {
+  display:inline-flex; align-items:center; gap:8px;
+  font-family: var(--f-mono); font-size:11px;
+  letter-spacing:3px; text-transform:uppercase;
+  color: var(--crimson);
+  border: 1px solid rgba(200,0,30,.4);
+  padding: 6px 14px; border-radius:2px;
+  margin-bottom: 1.5rem;
+}
+.viral-tag::before {
+  content:'●'; animation: blink 1s step-start infinite;
+}
+@keyframes blink { 50%{opacity:0;} }
+
+/* ─── CHAPTERS / FILM STRIP ──────────────────────────── */
+.chapters-section { padding: 6rem 0; }
+.chapters-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin-top: 3rem;
+  border: 1px solid var(--off);
+}
+.chapter {
+  padding: 2rem 1.4rem;
+  border-right: 1px solid var(--off);
+  position:relative;
+  transition: background .25s;
+}
+.chapter:last-child { border-right:none; }
+.chapter:hover { background: rgba(200,0,30,.05); }
+.ch-num {
+  font-family: var(--f-title);
+  font-size: 3.5rem; color: rgba(245,230,200,.07);
+  line-height:1; margin-bottom:.8rem;
+  transition: color .25s;
+}
+.chapter:hover .ch-num { color: rgba(200,0,30,.18); }
+.ch-label {
+  font-family: var(--f-mono); font-size:9px;
+  letter-spacing:3px; text-transform:uppercase;
+  color: var(--crimson); margin-bottom:.5rem;
+}
+.ch-title { font-size:13px; font-weight:500; color: var(--cream); line-height:1.4; }
+
+/* ─── TIMELINE ───────────────────────────────────────── */
+.timeline-section { padding: 7rem 0; }
+.tl-list { margin-top: 3rem; position: relative; }
+.tl-list::before {
+  content:''; position:absolute;
+  left:0; top:0; bottom:0; width:1px;
+  background: linear-gradient(to bottom, var(--crimson), transparent);
+}
+.tl-entry {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 2.5rem;
+  padding: 0 0 3.5rem 2.5rem;
+  position:relative;
+}
+.tl-entry::before {
+  content:'';
+  position:absolute; left:-4px; top:4px;
+  width:9px; height:9px; border-radius:50%;
+  background: var(--crimson);
+  box-shadow: 0 0 12px var(--crimson);
+}
+.tl-when {
+  font-family: var(--f-mono); font-size:11px;
+  letter-spacing:2px; text-transform:uppercase;
+  color: var(--dim); padding-top:3px;
+}
+.tl-body-title {
+  font-family: var(--f-title);
+  font-size:1.5rem; letter-spacing:1px;
+  color: var(--cream); margin-bottom:.5rem;
+}
+.tl-body-desc {
+  font-size:14px; font-weight:300; line-height:1.8;
+  color: var(--silver);
+}
+
+/* ─── PULL QUOTE BANNER ──────────────────────────────── */
+.pq-banner {
+  padding: 6rem 0;
+  text-align: center;
+  border-top: 1px solid var(--off);
+  border-bottom: 1px solid var(--off);
+}
+.pq-mark {
+  font-family: var(--f-title);
+  font-size: 7rem; line-height:.6;
+  color: var(--crimson); opacity:.4;
+  display:block; margin-bottom:.5rem;
+}
+.pq-text {
+  font-family: var(--f-title);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing:1px;
+  color: var(--cream);
+  max-width: 720px; margin: 0 auto 1.5rem;
+  line-height: 1.2;
+}
+.pq-attr {
+  font-family: var(--f-mono); font-size:10px;
+  letter-spacing:4px; text-transform:uppercase;
+  color: var(--crimson);
+}
+
+/* ─── TESTIMONIALS ───────────────────────────────────── */
+.testi-section { padding: 7rem 0; }
+.testi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: var(--off);
+  margin-top: 3rem;
+  border: 1px solid var(--off);
+}
+.testi-card {
+  background: var(--ink);
+  padding: 2rem 1.8rem;
+  transition: background .25s;
+}
+.testi-card:hover { background: #111; }
+.testi-q {
+  font-size:14px; font-style:italic; font-weight:300;
+  color: var(--silver); line-height:1.8;
+  margin-bottom:1.2rem;
+}
+.testi-src {
+  font-family: var(--f-mono); font-size:10px;
+  letter-spacing:2px; text-transform:uppercase;
+  color: var(--crimson);
+}
+.testi-src::before { content:'— '; }
+
+/* ─── FOOTER ─────────────────────────────────────────── */
+footer {
+  background: #050505;
+  border-top: 1px solid var(--off);
+  padding: 5rem 2.5rem 3rem;
+  text-align:center;
+}
+.footer-name {
+  font-family: var(--f-title);
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  letter-spacing: 3px;
+  color: var(--cream);
+  line-height: 1;
+  margin-bottom: .8rem;
+}
+.footer-name em { color: var(--crimson); font-style:normal; }
+.footer-rule {
+  width:40px; height:1px;
+  background: var(--crimson);
+  margin: 1.5rem auto;
+}
+.footer-role {
+  font-family: var(--f-mono); font-size:11px;
+  letter-spacing:4px; text-transform:uppercase;
+  color: var(--dim); margin-bottom:2.5rem;
+}
+.footer-copy {
+  font-size: 12px; color: #333;
+}
+
+/* ─── REVEAL ANIMATION ───────────────────────────────── */
+.reveal {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ─── RESPONSIVE ─────────────────────────────────────── */
+@media (max-width: 720px) {
+  .origin-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .origin-stats { border-left:none; padding-left:0; border-top:1px solid var(--off); padding-top:2rem; }
+  .chapters-grid { grid-template-columns: 1fr 1fr; }
+  .chapter { border-bottom: 1px solid var(--off); }
+  .tl-entry { grid-template-columns: 1fr; gap:.5rem; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .hero-content { padding: 2rem 1.5rem; }
+  .wrap { padding: 0 1.5rem; }
+  nav { padding: 0 1.2rem; }
+  .nav-links { gap:1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #leader { display:none; }
+  .hero-content { opacity:1; }
+  .scroll-cue { opacity:1; }
+  .reveal { opacity:1; transform:none; transition:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Naveen <em>Kumar</em></div>
+  <ul class="nav-links">
+    <li><a href="#origin">Origin</a></li>
+    <li><a href="#the-moment">Moment</a></li>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#legacy">Legacy</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="grain"></div>
+  <div class="sprocket left">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="sprocket right">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- film leader countdown — the signature element -->
+  <div id="leader" aria-hidden="true">
+    <div id="leader-ring"></div>
+    <div id="leader-cross-h"></div>
+    <div id="leader-cross-v"></div>
+    <div id="leader-dot"></div>
+    <div id="leader-num">5</div>
+    <div id="leader-label">Narsimha Reddy Eng. College · Hyderabad</div>
+  </div>
+
+  <div class="hero-content" id="hero-content">
+    <div class="hero-eyebrow">A Story Worth Telling</div>
+    <h1 class="hero-name">
+      VADLA<br>
+      <span class="accent">NAVEEN</span><br>
+      KUMAR
+    </h1>
+    <p class="hero-sub">
+      Engineering student by enrollment.<br>
+      Filmmaker by instinct. One edit changed everything.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="mkey">Based in</span>
+        <span class="mval">Hyderabad, Patancheru</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="mkey">College</span>
+        <span class="mval">NREC</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="mkey">Known for</span>
+        <span class="mval">The Viral Edit</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-cue" id="scroll-cue">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- ORIGIN -->
+<section id="origin" style="padding:7rem 0;">
+  <div class="wrap">
+    <div class="section-eyebrow reveal">The Beginning</div>
+    <h2 class="section-title reveal">Origin Story</h2>
+    <div class="origin-grid">
+      <div class="reveal">
+        <p class="body-text">
+          From <strong>Patancheru, Hyderabad</strong> — a city of engineers, factories, and quiet ambition —
+          came a student who enrolled in circuits but dreamed in cuts.
+          At <strong>Narsimha Reddy Engineering College</strong>, Naveen sat through the same lectures
+          as everyone else. He saw the world through a different aperture.
+          Where others took notes, he took frames.
+        </p>
+      </div>
+      <div class="origin-stats reveal">
+        <div class="stat-row">
+          <div class="stat-big">1</div>
+          <div class="stat-desc">College. One campus, one chance.</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-big">1</div>
+          <div class="stat-desc">Video. One edit, made to last.</div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-big">∞</div>
+          <div class="stat-desc">Impact. Still counting.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- VIRAL MOMENT -->
+<div id="the-moment" class="viral-section">
+  <div class="wrap viral-inner">
+    <div class="viral-tag reveal">Live · The Moment</div>
+    <h2 class="section-title reveal" style="max-width:600px; margin-bottom:1.5rem;">
+      One Edit.<br>A College Remembered.
+    </h2>
+    <p class="body-text reveal">
+      When his college hosted an event, Naveen took the footage home.
+      What came back wasn't a recording — it was a <strong>film</strong>.
+      Every cut deliberate. Every transition earned. The video left campus
+      and kept moving — shares, reposts, strangers watching a place
+      they'd never been and <strong>feeling like they were there</strong>.
+      A student had become a storyteller overnight.
+    </p>
+  </div>
+</div>
+
+<!-- CHAPTERS -->
+<section class="chapters-section">
+  <div class="wrap">
+    <div class="section-eyebrow reveal">The Story in Five Acts</div>
+    <h2 class="section-title reveal">Chapters</h2>
+    <div class="chapters-grid reveal">
+      <div class="chapter">
+        <div class="ch-num">I</div>
+        <div class="ch-label">Origin</div>
+        <div class="ch-title">Student life, Hyderabad</div>
+      </div>
+      <div class="chapter">
+        <div class="ch-num">II</div>
+        <div class="ch-label">Discovery</div>
+        <div class="ch-title">Picks up the camera</div>
+      </div>
+      <div class="chapter">
+        <div class="ch-num">III</div>
+        <div class="ch-label">The Edit</div>
+        <div class="ch-title">Builds the college film</div>
+      </div>
+      <div class="chapter">
+        <div class="ch-num">IV</div>
+        <div class="ch-label">Viral</div>
+        <div class="ch-title">The internet notices</div>
+      </div>
+      <div class="chapter">
+        <div class="ch-num">V</div>
+        <div class="ch-label">Now</div>
+        <div class="ch-title">The story continues</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- TIMELINE -->
+<section id="journey" class="timeline-section">
+  <div class="wrap">
+    <div class="section-eyebrow reveal">The Journey</div>
+    <h2 class="section-title reveal">How It Unfolded</h2>
+    <div class="tl-list">
+      <div class="tl-entry reveal">
+        <div class="tl-when">Origin</div>
+        <div>
+          <div class="tl-body-title">Patancheru, Hyderabad</div>
+          <div class="tl-body-desc">Born into a city of industry and ambition. The streets of Andhra Pradesh taught him to look closely at the world around him.</div>
+        </div>
+      </div>
+      <div class="tl-entry reveal">
+        <div class="tl-when">Enrollment</div>
+        <div>
+          <div class="tl-body-title">Narsimha Reddy Engineering College</div>
+          <div class="tl-body-desc">Engineering on paper. Between lectures, the camera found him — or perhaps he found it. Either way, the trajectory shifted.</div>
+        </div>
+      </div>
+      <div class="tl-entry reveal">
+        <div class="tl-when">The Edit</div>
+        <div>
+          <div class="tl-body-title">The College Event Film</div>
+          <div class="tl-body-desc">Handed raw footage and a deadline. Returned something else entirely — a piece of work that felt alive. Every frame chosen with purpose.</div>
+        </div>
+      </div>
+      <div class="tl-entry reveal">
+        <div class="tl-when">Viral</div>
+        <div>
+          <div class="tl-body-title">The Internet Took Notice</div>
+          <div class="tl-body-desc">Shares. Comments from strangers. People who had never set foot in NREC felt the energy of that day. The video had escaped the campus.</div>
+        </div>
+      </div>
+      <div class="tl-entry reveal">
+        <div class="tl-when">Now</div>
+        <div>
+          <div class="tl-body-title">A Story Still Being Written</div>
+          <div class="tl-body-desc">Not just a student. A filmmaker who happens to be in college. The camera never lied about who he was meant to be.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PULL QUOTE BANNER -->
+<div class="pq-banner">
+  <div class="wrap">
+    <span class="pq-mark reveal">"</span>
+    <p class="pq-text reveal">
+      He took the long way around to find the right frame.
+      The detour was the whole point.
+    </p>
+    <div class="pq-attr reveal">The Long Way Around</div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS / LEGACY -->
+<section id="legacy" class="testi-section">
+  <div class="wrap">
+    <div class="section-eyebrow reveal">What They Say</div>
+    <h2 class="section-title reveal">Reception</h2>
+    <div class="testi-grid reveal">
+      <div class="testi-card">
+        <p class="testi-q">"This didn't just capture the event. It captured the feeling of being alive in that moment. Who edited this?"</p>
+        <div class="testi-src">Comment on the viral video</div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-q">"Naveen doesn't edit videos. He edits time. He makes you feel like you were there, even when you weren't."</p>
+        <div class="testi-src">Fellow student, NREC</div>
+      </div>
+      <div class="testi-card">
+        <p class="testi-q">"From Patancheru to the screens of thousands — this is what talent looks like when it finally finds its moment."</p>
+        <div class="testi-src">Narsimha Reddy Eng. College</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name">VADLA <em>NAVEEN</em> KUMAR</div>
+  <div class="footer-rule"></div>
+  <div class="footer-role">Student · Editor · Storyteller · Hyderabad</div>
+  <div class="footer-copy">Narsimha Reddy Engineering College · Patancheru, Hyderabad · Andhra Pradesh, India</div>
+</footer>
+
+<script>
+/* ── Film leader countdown, then reveal hero ── */
+(function() {
+  const leader  = document.getElementById('leader');
+  const numEl   = document.getElementById('leader-num');
+  const content = document.getElementById('hero-content');
+  const cue     = document.getElementById('scroll-cue');
+
+  let count = 5;
+  numEl.textContent = count;
+
+  const tick = setInterval(() => {
+    count--;
+    if (count <= 0) {
+      clearInterval(tick);
+      leader.style.transition = 'opacity .5s ease';
+      leader.style.opacity = '0';
+      setTimeout(() => {
+        leader.style.display = 'none';
+        content.style.transition = 'opacity .9s ease, transform .9s ease';
+        content.style.opacity = '1';
+        content.style.transform = 'translateY(0)';
+        cue.style.transition = 'opacity 1s ease 1.2s';
+        cue.style.opacity = '1';
+      }, 500);
+    } else {
+      numEl.textContent = count;
+    }
+  }, 700);
+})();
+
+/* ── Scroll reveal ── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
